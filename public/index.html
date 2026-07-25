@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChatLex · Participación Ciudadana Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --rojo: #C0392B;
+      --rojo-claro: #E8D5D3;
+      --blanco: #FAF9F7;
+      --gris-oscuro: #1C1C1C;
+      --gris-medio: #6B6B6B;
+      --gris-borde: #E0DDD8;
+      --verde-cita: #1A4A2E;
+      --verde-fondo: #EAF2EC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--blanco);
+      color: var(--gris-oscuro);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      border-bottom: 1px solid var(--gris-borde);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .logo-nombre {
+      font-family: 'Fraunces', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--rojo);
+      letter-spacing: -0.02em;
+    }
+
+    .logo-sub {
+      font-size: 0.78rem;
+      color: var(--gris-medio);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      background: var(--rojo-claro);
+      color: var(--rojo);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* API KEY SECTION */
+    .api-section {
+      background: #F5F3EF;
+      border-bottom: 1px solid var(--gris-borde);
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .api-label {
+      font-size: 0.8rem;
+      color: var(--gris-medio);
+      white-space: nowrap;
+    }
+
+    .api-input-wrap {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    #apiKey {
+      flex: 1;
+      padding: 7px 12px;
+      border: 1px solid var(--gris-borde);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: 'Inter', monospace;
+      background: white;
+      color: var(--gris-oscuro);
+    }
+
+    #apiKey:focus { outline: 2px solid var(--rojo); border-color: transparent; }
+
+    .btn-guardar {
+      padding: 7px 16px;
+      background: var(--rojo);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-guardar:hover { background: #a93226; }
+
+    .api-status {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    .api-status.ok { background: var(--verde-fondo); color: var(--verde-cita); }
+    .api-status.no { background: var(--rojo-claro); color: var(--rojo); }
+
+    /* MAIN LAYOUT */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      max-height: calc(100vh - 120px);
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      min-width: 220px;
+      border-right: 1px solid var(--gris-borde);
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-titulo {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gris-medio);
+      font-weight: 500;
+    }
+
+    .pl-card {
+      background: white;
+      border: 1px solid var(--gris-borde);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .pl-card:hover { border-color: var(--rojo); }
+    .pl-card.activo { border-color: var(--rojo); background: var(--rojo-claro); }
+
+    .pl-id {
+      font-size: 0.68rem;
+      color: var(--rojo);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pl-titulo {
+      font-size: 0.8rem;
+      color: var(--gris-oscuro);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .preguntas-titulo {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gris-medio);
+      font-weight: 500;
+      margin-top: 8px;
+    }
+
+    .pregunta-sugerida {
+      font-size: 0.78rem;
+      color: var(--gris-oscuro);
+      padding: 8px 10px;
+      border: 1px solid var(--gris-borde);
+      border-radius: 6px;
+      cursor: pointer;
+      background: white;
+      transition: all 0.15s;
+      line-height: 1.35;
+    }
+    .pregunta-sugerida:hover { border-color: var(--rojo); color: var(--rojo); }
+
+    /* CHAT AREA */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mensajes {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* BIENVENIDA */
+    .bienvenida {
+      text-align: center;
+      padding: 60px 20px 20px;
+    }
+
+    .bienvenida-icono {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+    }
+
+    .bienvenida h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.6rem;
+      font-weight: 300;
+      color: var(--gris-oscuro);
+      margin-bottom: 8px;
+    }
+
+    .bienvenida h2 em {
+      font-style: italic;
+      color: var(--rojo);
+    }
+
+    .bienvenida p {
+      font-size: 0.9rem;
+      color: var(--gris-medio);
+      max-width: 400px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* MENSAJES */
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 720px;
+    }
+
+    .msg.usuario { align-self: flex-end; align-items: flex-end; }
+    .msg.asistente { align-self: flex-start; align-items: flex-start; }
+
+    .msg-autor {
+      font-size: 0.72rem;
+      color: var(--gris-medio);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .msg-burbuja {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .msg.usuario .msg-burbuja {
+      background: var(--rojo);
+      color: white;
+      border-bottom-right-radius: 3px;
+    }
+
+    .msg.asistente .msg-burbuja {
+      background: white;
+      border: 1px solid var(--gris-borde);
+      color: var(--gris-oscuro);
+      border-bottom-left-radius: 3px;
+    }
+
+    .msg-citas {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cita-badge {
+      font-size: 0.68rem;
+      background: var(--verde-fondo);
+      color: var(--verde-cita);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    /* TYPING */
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+      padding: 14px 16px;
+      background: white;
+      border: 1px solid var(--gris-borde);
+      border-radius: 12px;
+      border-bottom-left-radius: 3px;
+      width: fit-content;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--gris-medio);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+    }
+
+    /* INPUT */
+    .input-area {
+      border-top: 1px solid var(--gris-borde);
+      padding: 16px 32px;
+      background: var(--blanco);
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    #pregunta {
+      flex: 1;
+      padding: 11px 16px;
+      border: 1px solid var(--gris-borde);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      background: white;
+      color: var(--gris-oscuro);
+      line-height: 1.5;
+    }
+    #pregunta:focus { outline: 2px solid var(--rojo); border-color: transparent; }
+    #pregunta::placeholder { color: #ABABAB; }
+
+    #btnEnviar {
+      padding: 11px 20px;
+      background: var(--rojo);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      min-width: 90px;
+      transition: background 0.15s;
+    }
+    #btnEnviar:hover { background: #a93226; }
+    #btnEnviar:disabled { background: var(--gris-borde); color: var(--gris-medio); cursor: not-allowed; }
+
+    .input-hint {
+      font-size: 0.72rem;
+      color: #ABABAB;
+      margin-top: 6px;
+    }
+
+    /* ERROR */
+    .msg-error {
+      background: var(--rojo-claro);
+      color: var(--rojo);
+      border: 1px solid #F1A9A0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .mensajes { padding: 20px 16px; }
+      .input-area { padding: 12px 16px; }
+      header { padding: 14px 16px; }
+      .api-section { padding: 10px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-nombre">ChatLex</span>
+    <span class="logo-sub">Participación Ciudadana · Perú</span>
+  </div>
+  <span class="badge">RAG · 8 Proyectos de Ley</span>
+</header>
+
+<div class="api-section">
+  <span class="api-label">🔑 API Key (OpenRouter):</span>
+  <div class="api-input-wrap">
+    <input type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off"/>
+    <button class="btn-guardar" onclick="guardarKey()">Guardar</button>
+  </div>
+  <span class="api-status no" id="apiStatus">Sin key</span>
+</div>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-titulo">📜 Proyectos de ley</div>
+    </div>
+    <div id="listaPL"></div>
+
+    <div class="preguntas-titulo">💡 Preguntas de prueba</div>
+    <div id="preguntasSugeridas"></div>
+  </aside>
+
+  <!-- CHAT -->
+  <div class="chat-area">
+    <div class="mensajes" id="mensajes">
+      <div class="bienvenida" id="bienvenida">
+        <div class="bienvenida-icono">⚖️</div>
+        <h2>Consulta los proyectos de ley sobre <em>participación ciudadana</em></h2>
+        <p>Ingresa tu API key de OpenRouter y pregunta sobre cualquier proyecto de ley. El sistema buscará los más relevantes y te responderá citando la fuente.</p>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="pregunta" placeholder="Pregunta sobre los proyectos de ley..." rows="1" onkeydown="handleKey(event)"></textarea>
+        <button id="btnEnviar" onclick="enviar()" disabled>Enviar</button>
+      </div>
+      <div class="input-hint">Enter para enviar · Shift+Enter para nueva línea</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PROYECTOS_META = [
+  { id: "PL-04187", titulo: "Ley de Participación y Control Ciudadano" },
+  { id: "PL-05678", titulo: "Ley de Presupuesto Participativo Fortalecido" },
+  { id: "PL-07234", titulo: "Ley de Consulta Ciudadana en Proyectos de Inversión" },
+  { id: "PL-08901", titulo: "Ley de Transparencia y Acceso a la Información Pública Digital" },
+  { id: "PL-09456", titulo: "Ley de Fortalecimiento de Juntas Vecinales" },
+  { id: "PL-11023", titulo: "Ley de Participación Ciudadana Digital e Inclusión" },
+  { id: "PL-12345", titulo: "Ley de Cabildos Abiertos y Audiencias Públicas Obligatorias" },
+  { id: "PL-13789", titulo: "Ley de Rendición de Cuentas Participativa y Vigilancia Social" }
+];
+
+const PREGUNTAS_SUGERIDAS = [
+  "¿Quién emitió el PL 04187?",
+  "¿Qué proyectos hablan de comunidades?",
+  "¿Qué dice el PL 05678 sobre el presupuesto?",
+  "¿Qué proyectos incluyen mecanismos digitales?",
+  "¿Cómo se protege a las comunidades en proyectos mineros?",
+  "¿Qué establece la ley de rendición de cuentas?"
+];
+
+let apiKey = '';
+let historial = [];
+let cargando = false;
+
+// Render sidebar
+const listaPL = document.getElementById('listaPL');
+PROYECTOS_META.forEach(pl => {
+  const div = document.createElement('div');
+  div.className = 'pl-card';
+  div.innerHTML = `<div class="pl-id">${pl.id}</div><div class="pl-titulo">${pl.titulo}</div>`;
+  div.onclick = () => usarPregunta(`¿Qué dice el ${pl.id} sobre participación ciudadana?`);
+  listaPL.appendChild(div);
+});
+
+const pregSug = document.getElementById('preguntasSugeridas');
+PREGUNTAS_SUGERIDAS.forEach(p => {
+  const div = document.createElement('div');
+  div.className = 'pregunta-sugerida';
+  div.textContent = p;
+  div.onclick = () => usarPregunta(p);
+  pregSug.appendChild(div);
+});
+
+function guardarKey() {
+  const val = document.getElementById('apiKey').value.trim();
+  if (!val) return;
+  apiKey = val;
+  const status = document.getElementById('apiStatus');
+  status.textContent = '✓ Key guardada';
+  status.className = 'api-status ok';
+  document.getElementById('btnEnviar').disabled = false;
+}
+
+function usarPregunta(texto) {
+  document.getElementById('pregunta').value = texto;
+  document.getElementById('pregunta').focus();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    enviar();
+  }
+}
+
+function ocultarBienvenida() {
+  const b = document.getElementById('bienvenida');
+  if (b) b.remove();
+}
+
+function agregarMensaje(rol, texto, citas = []) {
+  ocultarBienvenida();
+  const contenedor = document.getElementById('mensajes');
+
+  const div = document.createElement('div');
+  div.className = `msg ${rol === 'user' ? 'usuario' : 'asistente'}`;
+
+  const autor = document.createElement('div');
+  autor.className = 'msg-autor';
+  autor.textContent = rol === 'user' ? 'Tú' : 'ChatLex';
+
+  const burbuja = document.createElement('div');
+  burbuja.className = 'msg-burbuja';
+  burbuja.textContent = texto;
+
+  div.appendChild(autor);
+  div.appendChild(burbuja);
+
+  if (citas.length > 0) {
+    const citasDiv = document.createElement('div');
+    citasDiv.className = 'msg-citas';
+    citas.forEach(c => {
+      const badge = document.createElement('span');
+      badge.className = 'cita-badge';
+      badge.textContent = '📄 ' + c;
+      citasDiv.appendChild(badge);
+    });
+    div.appendChild(citasDiv);
+  }
+
+  contenedor.appendChild(div);
+  contenedor.scrollTop = contenedor.scrollHeight;
+  return div;
+}
+
+function mostrarTyping() {
+  const contenedor = document.getElementById('mensajes');
+  const div = document.createElement('div');
+  div.className = 'msg asistente';
+  div.id = 'typing';
+
+  const autor = document.createElement('div');
+  autor.className = 'msg-autor';
+  autor.textContent = 'ChatLex';
+
+  const dots = document.createElement('div');
+  dots.className = 'typing-dots';
+  dots.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+
+  div.appendChild(autor);
+  div.appendChild(dots);
+  contenedor.appendChild(div);
+  contenedor.scrollTop = contenedor.scrollHeight;
+}
+
+function quitarTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+async function enviar() {
+  if (cargando) return;
+  const input = document.getElementById('pregunta');
+  const pregunta = input.value.trim();
+  if (!pregunta) return;
+  if (!apiKey) {
+    alert('Ingresa tu API key de OpenRouter primero.');
+    return;
+  }
+
+  cargando = true;
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('btnEnviar').disabled = true;
+
+  agregarMensaje('user', pregunta);
+  historial.push({ role: 'user', content: pregunta });
+
+  mostrarTyping();
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pregunta, apiKey, historial: historial.slice(0, -1) })
+    });
+
+    const data = await res.json();
+    quitarTyping();
+
+    if (data.error) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'msg-error';
+      errDiv.textContent = '⚠️ ' + data.error;
+      document.getElementById('mensajes').appendChild(errDiv);
+    } else {
+      agregarMensaje('assistant', data.respuesta, data.proyectosCitados || []);
+      historial.push({ role: 'assistant', content: data.respuesta });
+    }
+  } catch (err) {
+    quitarTyping();
+    const errDiv = document.createElement('div');
+    errDiv.className = 'msg-error';
+    errDiv.textContent = '⚠️ Error de conexión. Verifica tu internet.';
+    document.getElementById('mensajes').appendChild(errDiv);
+  }
+
+  cargando = false;
+  document.getElementById('btnEnviar').disabled = false;
+  input.focus();
+}
+
+// Auto-resize textarea
+document.getElementById('pregunta').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+</script>
+</body>
+</html>
